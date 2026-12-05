@@ -1,3 +1,5 @@
+mod gui;
+
 use anyhow::{bail, Context, Result};
 use clap::{CommandFactory, Parser, Subcommand};
 use sha2::{Digest, Sha256};
@@ -41,16 +43,14 @@ enum Command {
     },
 }
 
+#[cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 #[tokio::main]
 async fn main() {
-    // When launched by double-clicking on Windows, there are no CLI arguments.
-    // Show help and wait so the console does not disappear immediately.
+    // Double-click (no arguments) opens the desktop interface. CLI commands remain available.
     if std::env::args_os().len() == 1 {
-        let mut command = Cli::command();
-        let _ = command.print_help();
-        println!("\n\nMeshMind is a command-line tool. Run it from PowerShell with a command.");
-        #[cfg(windows)]
-        pause_for_user();
+        if let Err(error) = gui::launch() {
+            eprintln!("Could not start MeshMind GUI: {error}");
+        }
         return;
     }
 
