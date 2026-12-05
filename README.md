@@ -33,7 +33,7 @@ Windows PowerShell: use `New-Item -ItemType Directory -Force store`, `Set-Conten
 - `meshmind fetch --peer 127.0.0.1:7000 --name model.gguf --out-dir ./downloads`
 
 ## Releases
-The GitHub Actions workflow builds Windows, Linux, and macOS binaries when a version tag such as `v0.1.0` is pushed. See the repository Releases page. A successful release build is required before binaries are downloadable.
+The GitHub Actions workflow builds Windows, Linux, and macOS binaries when a version tag such as `v0.1.1` is pushed. See the repository Releases page. A successful release build is required before binaries are downloadable.
 
 ## Security limitations
 This prototype uses direct TCP without encryption or peer authentication. SHA-256 digests are logged for received chunks but are not compared to a trusted manifest; they do not prove model authenticity. Only simple filenames are accepted. Use only on trusted networks; do not expose to the public Internet or run untrusted files.
