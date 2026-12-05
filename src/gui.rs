@@ -154,6 +154,10 @@ pub fn launch() -> eframe::Result<()> {
     eframe::run_native(
         "MeshMind",
         options,
-        Box::new(|_creation_context| Ok(Box::new(MeshMindApp::default()))),
+        Box::new(|_creation_context| {
+            let mut app = MeshMindApp::default();
+            app.russian = true;
+            Ok(Box::new(app))
+        }),
     )
 }
