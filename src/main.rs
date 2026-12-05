@@ -1,5 +1,5 @@
 use anyhow::{bail, Context, Result};
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use tokio::{
@@ -42,7 +42,28 @@ enum Command {
 }
 
 #[tokio::main]
-async fn main() -> Result<()> {
+async fn main() {
+    // When launched by double-clicking on Windows, there are no CLI arguments.
+    // Show help and wait so the console does not disappear immediately.
+    if std::env::args_os().len() == 1 {
+        let mut command = Cli::command();
+        let _ = command.print_help();
+        println!("\n\nMeshMind is a command-line tool. Run it from PowerShell with a command.");
+        #[cfg(windows)]
+        pause_for_user();
+        return;
+    }
+
+    if let Err(error) = run().await {
+        eprintln!("\nMeshMind failed: {error:#}");
+        eprintln!("\nTip: run meshmind.exe --help to see available commands.");
+        #[cfg(windows)]
+        pause_for_user();
+        std::process::exit(1);
+    }
+}
+
+async fn run() -> Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(std::env::var("RUST_LOG").unwrap_or_else(|_| "info".into()))
         .init();
@@ -52,6 +73,15 @@ async fn main() -> Result<()> {
             fetch(&peer, &name, &out_dir, chunk_size).await
         }
     }
+}
+
+#[cfg(windows)]
+fn pause_for_user() {
+    use std::io::{self, Write};
+    print!("Press Enter to close this window...");
+    let _ = io::stdout().flush();
+    let mut input = String::new();
+    let _ = io::stdin().read_line(&mut input);
 }
 
 async fn serve(bind: &str, root: &Path) -> Result<()> {
