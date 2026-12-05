@@ -1,0 +1,7 @@
+/target
+/store
+/downloads
+*.gguf
+*.safetensors
+*.part
+.env
