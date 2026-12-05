@@ -1,6 +1,6 @@
 [package]
 name = "meshmind"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 description = "Cross-platform P2P model distribution prototype"
 license = "MIT"
