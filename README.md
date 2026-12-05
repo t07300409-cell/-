@@ -1,18 +1,55 @@
 # MeshMind
 
-Cross-platform Rust prototype for peer-to-peer distribution of large AI model files.
+**Version:** 0.1.2
 
-**Status:** early prototype. This is not yet a production-ready decentralized network: the current version uses direct TCP connections and does not implement DHT peer discovery, authenticated peer identities, encrypted transport, multi-peer scheduling, or distributed inference. Do not expose it to the public Internet.
+[Русский](#русский) | [English](#english)
 
-## Build and test
+## Русский
 
+MeshMind — экспериментальный кроссплатформенный прототип передачи файлов моделей ИИ по прямому TCP-соединению.
+
+### Важно: ограничения безопасности
+Это ранний прототип, а не готовая децентрализованная сеть. Пока нет обнаружения пиров через DHT, аутентификации пиров, шифрования соединения, проверки подписи модели или распределённого инференса. Не выставляйте узел в публичный Интернет и используйте только в доверенной сети.
+
+### Сборка и тесты
 ```sh
-cargo test
+cargo test --all-targets
 cargo build --release
 ```
 
-## Local test
+### Локальная проверка
+Терминал 1:
+```sh
+mkdir -p store
+printf 'Hello MeshMind\n' > store/hello.txt
+cargo run --release -- serve --bind 127.0.0.1:7001 --root ./store
+```
 
+Терминал 2:
+```sh
+cargo run --release -- fetch --peer 127.0.0.1:7001 --name hello.txt --out-dir ./downloads
+```
+
+В Windows PowerShell создайте папку командой `New-Item -ItemType Directory -Force store`, затем `Set-Content store/hello.txt "Hello MeshMind"`. Команды `serve` и `fetch` запускайте в разных окнах терминала.
+
+### Команды
+- `meshmind serve --bind 0.0.0.0:7000 --root ./store` — раздавать файлы из каталога.
+- `meshmind fetch --peer 127.0.0.1:7000 --name model.gguf --out-dir ./downloads` — скачать файл.
+
+## English
+
+MeshMind is an experimental cross-platform prototype for transferring AI model files over direct TCP connections.
+
+### Security limitations
+This is an early prototype, not a production-ready decentralized network. DHT peer discovery, peer authentication, encrypted transport, signed model verification, and distributed inference are not implemented. Do not expose it to the public Internet; use only on trusted networks.
+
+### Build and test
+```sh
+cargo test --all-targets
+cargo build --release
+```
+
+### Local test
 Terminal 1:
 ```sh
 mkdir -p store
@@ -23,27 +60,19 @@ cargo run --release -- serve --bind 127.0.0.1:7001 --root ./store
 Terminal 2:
 ```sh
 cargo run --release -- fetch --peer 127.0.0.1:7001 --name hello.txt --out-dir ./downloads
-cat ./downloads/hello.txt
 ```
 
-Windows PowerShell: use `New-Item -ItemType Directory -Force store`, `Set-Content store/hello.txt "Hello MeshMind"`, then run the same `cargo run` commands in separate terminals.
+In Windows PowerShell, create the folder with `New-Item -ItemType Directory -Force store`, then run `Set-Content store/hello.txt "Hello MeshMind"`. Run `serve` and `fetch` in separate terminal windows.
 
-## CLI
-- `meshmind serve --bind 0.0.0.0:7000 --root ./store`
-- `meshmind fetch --peer 127.0.0.1:7000 --name model.gguf --out-dir ./downloads`
-
-## Releases
-The GitHub Actions workflow builds Windows, Linux, and macOS binaries when a version tag such as `v0.1.1` is pushed. See the repository Releases page. A successful release build is required before binaries are downloadable.
-
-## Security limitations
-This prototype uses direct TCP without encryption or peer authentication. SHA-256 digests are logged for received chunks but are not compared to a trusted manifest; they do not prove model authenticity. Only simple filenames are accepted. Use only on trusted networks; do not expose to the public Internet or run untrusted files.
+### Commands
+- `meshmind serve --bind 0.0.0.0:7000 --root ./store` — serve files from a directory.
+- `meshmind fetch --peer 127.0.0.1:7000 --name model.gguf --out-dir ./downloads` — download a file.
 
 ## Roadmap
-1. libp2p transport, Kademlia DHT, peer discovery, and encrypted connections.
-2. Signed model manifests / Merkle-root verification and multi-peer chunk scheduling.
-3. Resumable downloads and peer availability tracking.
-4. A scheduler for independent inference requests across workers.
-5. Explore tensor/model parallel inference after measuring request-distribution performance.
+1. Add libp2p transport, Kademlia DHT, peer discovery, and encrypted connections.
+2. Add signed model manifests or Merkle-root verification and multi-peer chunk scheduling.
+3. Add resumable downloads and peer availability tracking.
+4. Explore scheduling independent inference requests across workers.
 
 ## License
 MIT (see LICENSE).
