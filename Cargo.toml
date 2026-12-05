@@ -1,0 +1,14 @@
+[package]
+name = "meshmind"
+version = "0.1.0"
+edition = "2021"
+description = "Cross-platform P2P model distribution prototype"
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
